@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Marks Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.72);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --primary: #6366f1;
+      --primary-glow: rgba(99, 102, 241, 0.45);
+      --accent: #06b6d4;
+      --success: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient glowing background orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+      animation: float 9s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: rgba(99, 102, 241, 0.35);
+      top: -80px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: rgba(6, 182, 212, 0.28);
+      bottom: -60px;
+      right: -40px;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(25px, 20px) scale(1.08); }
+    }
+
+    /* Main Glass Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 450px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.25rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.45rem;
+}
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      line-height: 1.5;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+    }
+
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .hours-pill {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 0.9rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.22);
+    }
+
+    /* Interactive Range Slider */
+    input[type="range"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      outline: none;
+      margin-bottom: 1rem;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Quick Preset Buttons */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      padding: 0.45rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.5);
+      color: #ffffff;
+    }
+
+    /* Primary Submit CTA */
+    .submit-btn {
+      width: 100%;
+      padding: 0.95rem;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 50%, #06b6d4 100%);
+      background-size: 200% auto;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 25px var(--primary-glow);
+      transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(6, 182, 212, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Prediction Result Card */
+    .result-box {
+      margin-top: 1.6rem;
+      padding: 1.35rem;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(6, 182, 212, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-info {
+      flex: 1;
+    }
+
+    .result-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6ee7b7;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .result-score {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .result-score span {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .result-sub {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-top: 0.35rem;
+    }
+
+    /* Circular Score Ring */
+    .ring-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 74px;
+      height: 74px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 7;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#scoreGrad);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 188.5;
+      stroke-dashoffset: 188.5;
+      transition: stroke-dashoffset 0.9s ease-out;
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    /* Error Alert */
+    .error-box {
+      margin-top: 1.4rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.9rem;
+      font-weight: 500;
+      animation: popIn 0.3s ease;
+    }
+
+    .footer-note {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="card">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Linear Regression ML
+    </div>
+
+    <h1>Student Marks Predictor</h1>
+    <p class="subtitle">
+      Adjust your daily study hours below to forecast your expected exam score in real time.
+    </p>
+
+    <form action="/predict" method="POST">
+      <div class="input-header">
+        <label for="hours">Study Duration</label>
+        <span class="hours-pill" id="hoursBadge">
+          {{ hours if hours is not none else '5' }} hrs
+        </span>
+      </div>
+
+      <div class="input-wrapper">
+        <input
+          type="number"
+          id="hours"
+          name="hours"
+          step="any"
+          min="0"
+          max="24"
+          placeholder="Enter study hours (e.g., 5.5)"
+          value="{{ hours if hours is not none else '5' }}"
+          required
+        />
+      </div>
+
+      <input
+        type="range"
+        id="hoursSlider"
+        min="0"
+        max="12"
+        step="0.5"
+        value="{{ hours if hours is not none and hours <= 12 else '5' }}"
+        aria-label="Study hours slider"
+      />
+
+      <div class="presets">
+        <button type="button" class="preset-btn" data-val="2">2 hrs</button>
+        <button type="button" class="preset-btn" data-val="4.5">4.5 hrs</button>
+        <button type="button" class="preset-btn" data-val="6">6 hrs</button>
+        <button type="button" class="preset-btn" data-val="8">8 hrs</button>
+      </div>
+
+      <button type="submit" class="submit-btn">Predict Exam Score</button>
+    </form>
+
+    {% if prediction is not none %}
+      {% set clamped = [0, [100, prediction] | min] | max %}
+      <section class="result-box" aria-live="polite">
+        <div class="result-info">
+          <div class="result-label">Predicted Score</div>
+          <div class="result-score">{{ prediction }} <span>marks</span></div>
+          <div class="result-sub">
+            Based on <strong>{{ hours }}</strong> study hours
+            {% if prediction >= 80 %}· Top Performer{% elif prediction >= 60 %}· Solid Progress{% else %}· Keep Building{% endif %}
+          </div>
+        </div>
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 70 70">
+            <defs>
+              <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#06b6d4" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="35" cy="35" r="30"></circle>
+            <circle
+              class="ring-progress"
+              id="scoreRing"
+              cx="35"
+              cy="35"
+              r="30"
+              data-percent="{{ clamped }}"
+            ></circle>
+          </svg>
+          <div class="ring-text">{{ clamped | round(0) | int }}%</div>
+        </div>
+      </section>
+    {% endif %}
+
+    {% if error %}
+      <div class="error-box" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <div class="footer-note">Powered by Scikit-Learn &amp; Flask</div>
+  </main>
+
+  <script>
+    const hoursInput = document.getElementById("hours");
+    const hoursSlider = document.getElementById("hoursSlider");
+    const hoursBadge = document.getElementById("hoursBadge");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    function syncHours(val) {
+      const num = parseFloat(val);
+      hoursBadge.textContent = isNaN(num) ? "0 hrs" : `${num} hrs`;
+      if (!isNaN(num) && num >= 0 && num <= 12) {
+        hoursSlider.value = num;
+      }
+    }
+
+    hoursInput.addEventListener("input", (e) => syncHours(e.target.value));
+
+    hoursSlider.addEventListener("input", (e) => {
+      hoursInput.value = e.target.value;
+      syncHours(e.target.value);
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-val");
+        hoursInput.value = val;
+        syncHours(val);
+      });
+    });
+
+    // Animate circular score gauge on result render
+    const ring = document.getElementById("scoreRing");
+    if (ring) {
+      const circumference = 2 * Math.PI * 30;
+      const percent = parseFloat(ring.getAttribute("data-percent")) || 0;
+      const offset = circumference - (percent / 100) * circumference;
+      requestAnimationFrame(() => {
+        ring.style.strokeDashoffset = offset;
+      });
+    }
+  </script>
+</body>
+</html>
